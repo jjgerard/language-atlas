@@ -39,11 +39,12 @@ blurb, for a domain whose own NAME needs explaining to a reader.
 
 ## Deploys
 
-Pushing to `main` deploys to Fly via GitHub Actions. Commits, pushes and
-deploys need no per-time confirmation. Destructive operations — force-push,
-`git reset --hard`, deleting the Fly app or its machines, dropping data — get
-flagged before acting.
+Pushing to `main` publishes to GitHub Pages via GitHub Actions
+(`build-static.js`). Commits, pushes and deploys need no per-time confirmation.
+Destructive operations — force-push, `git reset --hard`, deleting the Fly app
+or its machines, dropping data — get flagged before acting.
 
-`data/<domain>.json` is written by the running app, not by hand: it is the
-committed snapshot of approved entries, and editing it locally will be
-overwritten by the next approval.
+The Fly app only redirects the old URL (`fly-redirect/`); it was retired as a
+host in December 2026. No running app writes `data/` any more, so edit those
+files directly. `public/` is built from `pages/` by `node assemble.js`; edit
+`pages/`, then assemble.

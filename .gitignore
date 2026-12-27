@@ -25,3 +25,6 @@ research/tools/wals/*.csv
 # from the web and large; the attributions it produces live in
 # data/field-sources.json, which IS committed.
 .source-cache/
+
+# The GitHub Pages build, made by build-static.js.
+dist/

@@ -800,7 +800,6 @@ a.cite:hover { color: var(--focus); text-decoration-style: solid; }
       <span class="tagline">Provision and policy, by region</span>
     </a>
     <div class="navright">
-      <a class="aboutlink" id="addlink" href="/submit">Add an entry</a>
       <a class="aboutlink" href="/views">Field views</a>
       <a class="aboutlink" href="/patterns">Patterns</a>
       <a class="aboutlink" href="/sources">Sources</a>
@@ -815,7 +814,6 @@ a.cite:hover { color: var(--focus); text-decoration-style: solid; }
     </div>
     <div class="menu" id="menu">
       <nav class="pills" id="menupills"></nav>
-      <a class="aboutlink" id="addlink2" href="/submit">Add an entry</a>
       <a class="aboutlink" href="/views">Field views</a>
       <a class="aboutlink" href="/patterns">Patterns</a>
       <a class="aboutlink" href="/sources">Sources</a>
@@ -883,22 +881,6 @@ a.cite:hover { color: var(--focus); text-decoration-style: solid; }
     <div class="tip" id="tip" aria-hidden="true"></div>
 
     <aside class="panel" id="panel" aria-label="Unit detail" tabindex="-1"></aside>
-  </div>
-
-  <div class="dlg" id="fixdlg" role="dialog" aria-modal="true" aria-labelledby="fixtitle">
-    <div class="box">
-      <h3 id="fixtitle">Something wrong here?</h3>
-      <p class="sub" id="fixsub"></p>
-      <div id="fixsaid"></div>
-      <label for="fixwhat">What should change?</label>
-      <textarea id="fixwhat" placeholder="Say what is wrong and, if you can, where the right version is written down."></textarea>
-      <label for="fixmail">Your email</label>
-      <input type="email" id="fixmail" placeholder="you@example.com">
-      <div class="row">
-        <button class="cbtn" id="fixcancel" type="button">Cancel</button>
-        <button class="cbtn lead" id="fixsend" type="button">Send</button>
-      </div>
-    </div>
   </div>
 
 </div>
@@ -2802,8 +2784,6 @@ function select(key, zoom, via) {
   });
   const toSub = panel.querySelector('.tosub');
   if (toSub) toSub.onchange = () => { if (toSub.value) select(toSub.value, true); };
-  const fix = panel.querySelector('[data-fix]');
-  if (fix) fix.onclick = () => openFix(u);
   if (zoom) {
     const box = BOXES[key] || BOXES[u.cc];
     if (box) zoomToBox(box);
@@ -3458,34 +3438,24 @@ function panelHTML(u, via) {
 // The ask sits at the end of the entry, phrased by what is already there: an
 // empty record asks the reader to write it, a partial one asks for the gaps,
 // and only an entry with something in it can be corrected.
-function submitHref(u) {
-  const q = new URLSearchParams({ domain: domainId, cc: u.cc, unit: u.name, national: u.nat ? '1' : '0' });
-  return '/submit?' + q;
-}
-
 function contributeHTML(u, d) {
   const gaps = d.fields.length - u.filled.length;
   const documented = u.filled.length > 0;
   return `<div class="contribute">
     <h3>${documented ? 'Add to this entry' : 'Do you know this system?'}</h3>
     <p>${documented
-      ? `${gaps === 0 ? 'Every field here has something in it' : `${gaps} of the ${d.fields.length} fields are still blank for ${esc(u.name)}`}. You can add one field without documenting the rest.`
+      ? `${gaps === 0 ? 'Every field here has something in it' : `${gaps} of the ${d.fields.length} fields are still blank for ${esc(u.name)}`}. If you can fill one, or see something wrong, get in touch.`
       : `Nothing has been recorded for ${esc(u.name)} yet. If you teach, plan or research provision there, what you know is the record.`}</p>
     <div class="row">
-      <a class="cbtn lead" href="${esc(submitHref(u))}">${documented ? 'Add what I know' : 'I know this'}</a>
-      ${documented ? `<button class="cbtn" type="button" data-fix="${esc(keyOf(u))}">Suggest a correction</button>` : ''}
+      <a class="cbtn lead" href="/about#who-built-this">Contact the site owner</a>
     </div>
-    <p class="elsewhere">Everything is reviewed before it appears on the map.</p>
+    <p class="elsewhere">Additions and corrections are checked against a source before they appear on the map.</p>
   </div>`;
 }
 
 /* ---------- chrome ---------- */
 function buildDomains() {
   mountNav(domainId, B.domains);
-  for (const id of ['addlink', 'addlink2']) {
-    const a = document.getElementById(id);
-    if (a) a.href = '/submit?domain=' + domainId;
-  }
   document.getElementById('blurb').textContent = domain().blurb;
   // A domain may carry a note about its own framing. Only one does: the
   // Indigenous and regional languages map, whose NAME is a compromise between
@@ -3800,59 +3770,6 @@ loading.classList.add('done');
 // There was a banner here for when a tracker could not be reached and the page
 // was showing an older copy. Every domain is served from this app's own store
 // now, so there is no upstream left to go stale against.
-/* ---------- corrections ---------- */
-const dlg = document.getElementById('fixdlg');
-let fixUnit = null;
-
-function said(text, kind) {
-  document.getElementById('fixsaid').innerHTML = text ? `<div class="said ${kind}">${esc(text)}</div>` : '';
-}
-
-function openFix(u) {
-  fixUnit = u;
-  document.getElementById('fixsub').textContent =
-    `${u.name} · ${domain().label}. This goes to the maintainer, who will reply to you.`;
-  said('', '');
-  dlg.classList.add('on');
-  document.getElementById('fixwhat').focus();
-}
-
-function closeFix() { dlg.classList.remove('on'); }
-
-document.getElementById('fixcancel').onclick = closeFix;
-dlg.addEventListener('click', e => { if (e.target === dlg) closeFix(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && dlg.classList.contains('on')) closeFix(); });
-
-document.getElementById('fixsend').onclick = async () => {
-  const btn = document.getElementById('fixsend');
-  const description = document.getElementById('fixwhat').value.trim();
-  const email = document.getElementById('fixmail').value.trim();
-  if (!description) return said('Please say what should change.', 'bad');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return said('An email address is needed so you can be answered.', 'bad');
-  btn.disabled = true;
-  said('', '');
-  try {
-    const res = await fetch(`/api/${domainId}/edit-requests`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ description, email, entryTitle: `${fixUnit.name} (${fixUnit.cc})` }),
-    });
-    if (!res.ok) {
-      const e = (await res.json().catch(() => ({}))).error;
-      throw new Error(e === 'not_accepting_yet'
-        ? 'this map is not taking corrections just yet'
-        : (e || `Error ${res.status}`));
-    }
-    said('Sent — thank you. You will get a copy at that address.', 'ok');
-    document.getElementById('fixwhat').value = '';
-    setTimeout(closeFix, 1600);
-  } catch (err) {
-    said('That did not send: ' + err.message + '. Nothing was lost — try again shortly.', 'bad');
-  } finally {
-    btn.disabled = false;
-  }
-};
-
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { paintLegend(); });
 addEventListener('resize', () => { sizeMap(); clampView(); applyView(); });
 // A phone's address bar collapsing on scroll changes 100dvh without reliably

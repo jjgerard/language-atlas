@@ -9,6 +9,19 @@ language acquisition" rather than EAL, "Language disorder support" rather than
 DLD — with the technical term named once in the blurb so it stays findable.
 The `id`s in the data remain `eal` and `dld`.
 
+The site is at <https://jjgerard.github.io/language-atlas/>.
+
+## Hosting
+
+The public site is static, on GitHub Pages. A push to `main` runs
+`.github/workflows/pages.yml`, which runs `assemble.js` then `build-static.js`:
+the two read endpoints are computed once and written to `dist/` as JSON.
+`language-atlas.fly.dev` only redirects, from `fly-redirect/`.
+
+There is no submission form or dashboard on the public site; entries change by
+editing `data/`. The server in `src/` is kept for local use, so the sections
+below on submissions, moderation and persistence describe it, not the live site.
+
 ## Typography and contrast
 
 One sans face (Archivo) throughout; hierarchy is weight, size and tracking

@@ -1,0 +1,23 @@
+# Redirect-only deploy for the retired app. Deploy from this folder:
+#   cd fly-redirect && flyctl deploy
+# The machine stops itself when idle and wakes on a visit.
+app = 'language-atlas'
+primary_region = 'ord'
+
+[build]
+
+[env]
+  PORT = '3000'
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  cpu_kind = 'shared'
+  cpus = 1
+  memory_mb = 256
