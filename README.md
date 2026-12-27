@@ -45,9 +45,8 @@ from.
 
 Two of the three subjects began as separate apps — `dld-policy-tracker` and
 `eal-policy-tracker`. They were folded in during August 2026 by reading their
-live `/api/catalog` into `data/<id>.json`, and retired that same month: both
-Fly apps now do nothing but 301 their old URLs here, and their repositories are
-private archives.
+live `/api/catalog` into `data/<id>.json`, and retired that same month. Their
+Fly apps were deleted in December 2026, so their old URLs no longer resolve.
 
 Before the switch the two sides were compared field by field, not entry count by
 entry count — an entry can be present in both and still have lost a field. No
